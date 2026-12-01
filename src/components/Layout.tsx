@@ -44,7 +44,7 @@ const reportLinks = [
 ]
 
 function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const location = useLocation()
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const [reportsExpanded, setReportsExpanded] = useState<boolean | null>(null)
@@ -90,8 +90,19 @@ function Layout() {
   const recordId = location.pathname.match(/\/(?:orders|quotes)\/([^/]+)/)?.[1]
 
   useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const updateSidebarForViewport = (event: MediaQueryListEvent) => setSidebarOpen(event.matches)
+    desktopQuery.addEventListener('change', updateSidebarForViewport)
+    return () => desktopQuery.removeEventListener('change', updateSidebarForViewport)
+  }, [])
+
+  useEffect(() => {
     document.title = `RGR Taller | ${pageTitle}${recordId ? ` #${recordId}` : ''}`
   }, [pageTitle, recordId])
+
+  const closeSidebarAfterNavigation = () => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) setSidebarOpen(false)
+  }
 
   const handleLogout = async () => {
     setLogoutError(null)
@@ -112,15 +123,15 @@ function Layout() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] text-slate-300 transition-transform duration-200 lg:static lg:min-h-screen lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] text-slate-300 transition-transform duration-200 lg:static lg:min-h-screen ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:hidden'
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-6">
           <div className="flex items-center gap-3">
             <img src="/rgr-logo-transparente.png" alt="RGR Taller Automotriz" className="h-auto w-40" />
           </div>
-          <button aria-label="Cerrar menú" className="text-slate-400 lg:hidden" onClick={() => setSidebarOpen(false)}>
+          <button aria-label="Cerrar menú" className="text-slate-400" onClick={() => setSidebarOpen(false)}>
             <X size={19} />
           </button>
         </div>
@@ -132,7 +143,7 @@ function Layout() {
               <NavLink
                 key={path}
                 to={path}
-                onClick={() => setSidebarOpen(false)}
+                onClick={closeSidebarAfterNavigation}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${
                     isActive
@@ -170,7 +181,7 @@ function Layout() {
                 ].map(({ label, path }) => <NavLink
                   key={path}
                   to={path}
-                  onClick={() => setSidebarOpen(false)}
+                  onClick={closeSidebarAfterNavigation}
                   className={({ isActive }) => `block rounded-md px-3 py-2 text-[11px] font-medium transition ${isActive ? 'bg-white/10 text-lime-200' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
                 >{label}</NavLink>)}
               </div>}
@@ -194,14 +205,14 @@ function Layout() {
                 {reportLinks.map(({ label, path }) => <NavLink
                   key={path}
                   to={path}
-                  onClick={() => { setReportsExpanded(true); setSidebarOpen(false) }}
+                  onClick={() => { setReportsExpanded(true); closeSidebarAfterNavigation() }}
                   className={({ isActive }) => `block rounded-md px-3 py-2 text-[11px] font-medium transition ${isActive ? 'bg-white/10 text-lime-200' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
                 >{label}</NavLink>)}
               </div>}
             </div>
             <NavLink
               to="/banks"
-              onClick={() => setSidebarOpen(false)}
+              onClick={closeSidebarAfterNavigation}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${
                   isActive
@@ -219,13 +230,13 @@ function Layout() {
         <div className="mt-8 px-4">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.17em] text-slate-400">Administración</p>
           <nav className="space-y-1">
-            <NavLink to="/profiles" onClick={() => setSidebarOpen(false)} className={({ isActive }) => `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium ${isActive ? 'bg-lime-300 text-slate-950' : 'text-slate-300 hover:bg-white/7 hover:text-white'}`}>
+            <NavLink to="/profiles" onClick={closeSidebarAfterNavigation} className={({ isActive }) => `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium ${isActive ? 'bg-lime-300 text-slate-950' : 'text-slate-300 hover:bg-white/7 hover:text-white'}`}>
               <ShieldCheck size={17} /> Perfiles
             </NavLink>
-            <NavLink to="/settings" onClick={() => setSidebarOpen(false)} className={({ isActive }) => `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium ${isActive ? 'bg-lime-300 text-slate-950' : 'text-slate-300 hover:bg-white/7 hover:text-white'}`}>
+            <NavLink to="/settings" onClick={closeSidebarAfterNavigation} className={({ isActive }) => `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium ${isActive ? 'bg-lime-300 text-slate-950' : 'text-slate-300 hover:bg-white/7 hover:text-white'}`}>
               <Settings size={17} /> Configuraciones
             </NavLink>
-            <button type="button" onClick={() => { setSidebarOpen(false); window.open('/dashboard-full', '_blank', 'noopener,noreferrer') }} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-lime-300 px-3 py-3 text-center text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-lime-400">
+            <button type="button" onClick={() => { closeSidebarAfterNavigation(); window.open('/dashboard-full', '_blank', 'noopener,noreferrer') }} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-lime-300 px-3 py-3 text-center text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-lime-400">
               <FileText size={16} /> Tablero de Control
             </button>
           </nav>
@@ -255,7 +266,7 @@ function Layout() {
       <div className="min-h-screen min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-700 bg-slate-900/95 px-4 backdrop-blur sm:px-7 lg:px-9">
           <div className="flex items-center gap-3">
-            <button className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Abrir menú">
+            <button className={`rounded-lg p-2 text-slate-400 hover:bg-slate-800 ${sidebarOpen ? 'hidden' : ''}`} onClick={() => setSidebarOpen(true)} aria-label="Abrir menú">
               <Menu size={20} />
             </button>
             <div>
