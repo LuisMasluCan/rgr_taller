@@ -44,7 +44,7 @@ const reportLinks = [
 ]
 
 function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const location = useLocation()
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const [reportsExpanded, setReportsExpanded] = useState<boolean | null>(null)
@@ -90,11 +90,18 @@ function Layout() {
   const recordId = location.pathname.match(/\/(?:orders|quotes)\/([^/]+)/)?.[1]
 
   useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const updateSidebarForViewport = (event: MediaQueryListEvent) => setSidebarOpen(event.matches)
+    desktopQuery.addEventListener('change', updateSidebarForViewport)
+    return () => desktopQuery.removeEventListener('change', updateSidebarForViewport)
+  }, [])
+
+  useEffect(() => {
     document.title = `RGR Taller | ${pageTitle}${recordId ? ` #${recordId}` : ''}`
   }, [pageTitle, recordId])
 
   const closeSidebarAfterNavigation = () => {
-    setSidebarOpen(false)
+    if (!window.matchMedia('(min-width: 1024px)').matches) setSidebarOpen(false)
   }
 
   const handleLogout = async () => {
@@ -118,7 +125,7 @@ function Layout() {
       )}
       <aside
         id="primary-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-full shrink-0 flex-col overflow-y-auto border-r border-slate-800 bg-[#0B1120] text-slate-300 sm:w-[248px] lg:static lg:min-h-screen ${
+        className={`fixed inset-y-0 left-0 z-40 w-full shrink-0 flex-col overflow-y-auto border-r border-slate-800 bg-[#0B1120] text-slate-300 sm:w-[248px] lg:static lg:flex lg:min-h-screen ${
           sidebarOpen ? 'flex' : 'hidden'
         }`}
       >
