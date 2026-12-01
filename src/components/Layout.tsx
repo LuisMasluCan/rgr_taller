@@ -44,7 +44,7 @@ const reportLinks = [
 ]
 
 function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const location = useLocation()
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const [reportsExpanded, setReportsExpanded] = useState<boolean | null>(null)
@@ -90,18 +90,11 @@ function Layout() {
   const recordId = location.pathname.match(/\/(?:orders|quotes)\/([^/]+)/)?.[1]
 
   useEffect(() => {
-    const desktopQuery = window.matchMedia('(min-width: 1024px)')
-    const updateSidebarForViewport = (event: MediaQueryListEvent) => setSidebarOpen(event.matches)
-    desktopQuery.addEventListener('change', updateSidebarForViewport)
-    return () => desktopQuery.removeEventListener('change', updateSidebarForViewport)
-  }, [])
-
-  useEffect(() => {
     document.title = `RGR Taller | ${pageTitle}${recordId ? ` #${recordId}` : ''}`
   }, [pageTitle, recordId])
 
   const closeSidebarAfterNavigation = () => {
-    if (!window.matchMedia('(min-width: 1024px)').matches) setSidebarOpen(false)
+    setSidebarOpen(false)
   }
 
   const handleLogout = async () => {
@@ -117,21 +110,23 @@ function Layout() {
     <div className="min-h-screen bg-[#0B1120] text-white lg:flex">
       {sidebarOpen && (
         <button
+          type="button"
           aria-label="Cerrar menú"
           className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] text-slate-300 transition-transform duration-200 lg:static lg:min-h-screen ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:hidden'
+        id="primary-sidebar"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] text-slate-300 transition-transform duration-200 lg:static lg:min-h-screen lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-6">
           <div className="flex items-center gap-3">
             <img src="/rgr-logo-transparente.png" alt="RGR Taller Automotriz" className="h-auto w-40" />
           </div>
-          <button aria-label="Cerrar menú" className="text-slate-400" onClick={() => setSidebarOpen(false)}>
+          <button type="button" aria-label="Cerrar menú" className="text-slate-400 lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X size={19} />
           </button>
         </div>
@@ -266,7 +261,7 @@ function Layout() {
       <div className="min-h-screen min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-700 bg-slate-900/95 px-4 backdrop-blur sm:px-7 lg:px-9">
           <div className="flex items-center gap-3">
-            <button className={`rounded-lg p-2 text-slate-400 hover:bg-slate-800 ${sidebarOpen ? 'hidden' : ''}`} onClick={() => setSidebarOpen(true)} aria-label="Abrir menú">
+            <button type="button" className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden" onClick={() => setSidebarOpen((open) => !open)} aria-label="Abrir menú" aria-expanded={sidebarOpen} aria-controls="primary-sidebar">
               <Menu size={20} />
             </button>
             <div>
