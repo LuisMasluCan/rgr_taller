@@ -118,8 +118,8 @@ function Layout() {
       )}
       <aside
         id="primary-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[248px] shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] text-slate-300 transition-transform duration-200 lg:static lg:min-h-screen lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-full shrink-0 flex-col overflow-y-auto border-r border-slate-800 bg-[#0B1120] text-slate-300 sm:w-[248px] lg:static lg:min-h-screen ${
+          sidebarOpen ? 'flex' : 'hidden'
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-6">
@@ -259,28 +259,30 @@ function Layout() {
       </aside>
 
       <div className="min-h-screen min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-slate-700 bg-slate-900/95 px-4 backdrop-blur sm:px-7 lg:px-9">
-          <div className="flex items-center gap-3">
-            <button type="button" className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden" onClick={() => setSidebarOpen((open) => !open)} aria-label="Abrir menú" aria-expanded={sidebarOpen} aria-controls="primary-sidebar">
+        <header className="sticky top-0 z-20 flex h-[76px] min-w-0 items-center justify-between gap-2 border-b border-slate-700 bg-slate-900/95 px-3 backdrop-blur sm:px-7 lg:px-9">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <button type="button" className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden" onClick={() => setSidebarOpen((open) => !open)} aria-label="Abrir menú" aria-expanded={sidebarOpen} aria-controls="primary-sidebar">
               <Menu size={20} />
             </button>
-            <div>
-              <p className="text-[11px] font-medium text-slate-400">Taller RGR <span className="px-1">/</span> <span className="text-slate-400">{pageTitle}</span></p>
-              <h1 className="mt-0.5 text-[17px] font-bold tracking-tight text-slate-100">{isInvoice ? 'Emitir factura' : isQuote && location.pathname !== '/quotes' ? 'Cotización de servicio' : pageTitle}</h1>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-medium text-slate-400">Taller RGR <span className="px-1">/</span> <span className="text-slate-400">{pageTitle}</span></p>
+              <h1 className="mt-0.5 truncate text-base font-bold tracking-tight text-slate-100 sm:text-[17px]">{isInvoice ? 'Emitir factura' : isQuote && location.pathname !== '/quotes' ? 'Cotización de servicio' : pageTitle}</h1>
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-4">
             {isOrders && (
               <button
+                type="button"
+                aria-label="Crear orden de servicio"
                 onClick={() => window.dispatchEvent(new Event('rgr-taller:create-order'))}
-                className="flex h-10 items-center gap-2 rounded-lg bg-lime-300 px-3.5 text-[11px] font-extrabold tracking-wide text-slate-950 shadow-sm transition hover:bg-lime-400 sm:px-4 sm:text-xs"
+                className="flex h-10 items-center gap-1.5 rounded-lg bg-lime-300 px-2.5 text-[11px] font-extrabold tracking-wide text-slate-950 shadow-sm transition hover:bg-lime-400 sm:gap-2 sm:px-4 sm:text-xs"
               >
                 <span className="text-base leading-none">+</span>
+                <span className="hidden min-[390px]:inline sm:hidden">CREAR ORDEN</span>
                 <span className="hidden sm:inline">CREAR ORDEN DE SERVICIO</span>
-                <span className="sm:hidden">CREAR ORDEN</span>
               </button>
             )}
-            <button aria-label="Notificaciones" className="relative rounded-lg p-2 text-slate-300 hover:bg-slate-800">
+            <button type="button" aria-label="Notificaciones" className="relative shrink-0 rounded-lg p-2 text-slate-300 hover:bg-slate-800">
               <Bell size={19} />
               <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-orange-500" />
             </button>
@@ -303,7 +305,7 @@ function Layout() {
             Guardando cambios en Neon…
           </div>
         ) : null}
-        <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-7 sm:py-8 lg:px-9">
+        <main className="mx-auto max-w-[1600px] px-3 py-4 sm:px-7 sm:py-8 lg:px-9">
           <Outlet />
         </main>
       </div>

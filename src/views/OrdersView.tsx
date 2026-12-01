@@ -789,8 +789,8 @@ function OrdersView() {
   return (
     <div className="space-y-6">
       <section className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-lg">
-        <div className="overflow-x-auto border-b border-slate-700 px-2 sm:px-4">
-          <div className="flex min-w-max items-center justify-between gap-2">
+        <div className="border-b border-slate-700 px-2 sm:overflow-x-auto sm:px-4">
+          <div className="grid grid-cols-2 gap-1 py-2 sm:flex sm:min-w-max sm:items-center sm:justify-between sm:gap-2 sm:py-0">
             {stages.map(({ name, count }) => {
               const active = name === activeStage
               const StageIcon = stageIcons[name]
@@ -802,7 +802,7 @@ function OrdersView() {
                     next.set('stage', name)
                     return next
                   }, { replace: true })}
-                  className={`flex items-center gap-1.5 rounded-b-xl px-3 py-4 text-[11px] font-bold uppercase transition ${active ? 'bg-lime-400 text-black' : 'bg-transparent text-white hover:bg-lime-400/10'}`}
+                  className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-3 text-[10px] font-bold uppercase transition sm:rounded-b-xl sm:px-3 sm:py-4 sm:text-[11px] ${active ? 'bg-lime-400 text-black' : 'bg-transparent text-white hover:bg-lime-400/10'}`}
                 >
                   <StageIcon size={13} className={active ? 'text-black' : 'text-lime-400'} />
                   {name}
@@ -813,11 +813,11 @@ function OrdersView() {
           </div>
         </div>
 
-        <div className="grid gap-3 border-b border-slate-800 bg-slate-900 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1.2fr_1.2fr_auto]">
-          <div className="grid grid-cols-2 gap-2">
-            <span className="col-span-2 text-[10px] font-bold uppercase tracking-wide text-white">Filtrar por fechas</span>
-            <input aria-label="Ingresos desde" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} type="date" className="h-10 w-full rounded-lg border border-slate-700 bg-transparent px-2 text-[10px] text-white outline-none focus:border-lime-400" />
-            <input aria-label="Ingresos hasta" value={dateTo} onChange={(event) => setDateTo(event.target.value)} type="date" className="h-10 w-full rounded-lg border border-slate-700 bg-transparent px-2 text-[10px] text-white outline-none focus:border-lime-400" />
+        <div className="grid gap-3 border-b border-slate-800 bg-slate-900 p-3 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1.2fr_1.2fr_auto]">
+          <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+            <span className="col-span-full text-[10px] font-bold uppercase tracking-wide text-white">Filtrar por fechas</span>
+            <input aria-label="Ingresos desde" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} type="date" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-transparent px-2 text-[10px] text-white outline-none focus:border-lime-400" />
+            <input aria-label="Ingresos hasta" value={dateTo} onChange={(event) => setDateTo(event.target.value)} type="date" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-transparent px-2 text-[10px] text-white outline-none focus:border-lime-400" />
           </div>
           <label className="relative">
             <span className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-white">Búsqueda rápida <span className="rounded bg-lime-400 px-1.5 py-0.5 text-[8px] font-extrabold normal-case text-black">Nuevo</span></span>
